@@ -1,103 +1,184 @@
 name: build
+
 on:
   push:
-    tags: ['v*']
+    tags:
+      - 'v*'
   workflow_dispatch:
+
 permissions:
   contents: write
+
 jobs:
   build:
+    name: Build ${{ matrix.rid }}
+    runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
         include:
-          - { os: windows-latest, rid: win-x64 }
-          - { os: ubuntu-22.04, rid: linux-x64 }
-          - { os: macos-latest, rid: osx-arm64 }
-          - { os: macos-15-intel, rid: osx-x64 }
-    runs-on: ${{ matrix.os }}
+          # Windows
+          - os: windows-latest
+            rid: win-x64
+          - os: windows-latest
+            rid: win-arm64
+          - os: windows-latest
+            rid: win-x86
+
+          # Linux (cross-published on the Ubuntu runner)
+          - os: ubuntu-22.04
+            rid: linux-x64
+            deb_arch: amd64
+          - os: ubuntu-22.04
+            rid: linux-arm64
+            deb_arch: arm64
+
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-dotnet@v5
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
-      - run: dotnet publish cspro.csproj -c Release -r ${{ matrix.rid }} -o out
 
-      - name: Windows installer
+      - name: Publish application
+        run: dotnet publish cspro.csproj -c Release -r ${{ matrix.rid }} --self-contained true -o out
+
+      # Build a Windows installer for each Windows architecture.
+      - name: Install Inno Setup
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: choco install innosetup -y --no-progress
+
+      - name: Create Windows installer
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          choco install innosetup -y --no-progress
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+
           @'
           [Setup]
-          AppId=Shelf
-          AppName=cspro
-          SetupIconFile=icon.ico
-          UninstallDisplayIcon={app}\cspro.exe
-          AppVersion=1.0
-          DefaultDirName={localappdata}\Programs\cspro
+          AppId=CSPro
+          AppName=CSPro
+          AppVersion=__VERSION__
+          AppPublisher=vexones6-eng
+          DefaultDirName={localappdata}\Programs\CSPro
+          DefaultGroupName=CSPro
           PrivilegesRequired=lowest
           OutputDir=dist
-          OutputBaseFilename=cspro-Setup-win-x64
-          [InstallDelete]
-          Type: files; Name: "{app}\Shelf.exe"
-          Type: files; Name: "{autoprograms}\Shelf.lnk"
-          Type: files; Name: "{autodesktop}\Shelf.lnk"
+          OutputBaseFilename=cspro-Setup-__RID__
+          Compression=lzma2
+          SolidCompression=yes
+          UninstallDisplayIcon={app}\cspro.exe
+          WizardStyle=modern
+
           [Files]
-          Source: "out\cspro.exe"; DestDir: "{app}"
+          Source: "out\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+
           [Icons]
-          Name: "{autoprograms}\cspro"; Filename: "{app}\cspro.exe"
-          Name: "{autodesktop}\cspro"; Filename: "{app}\cspro.exe"
-          [Registry]
-          Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "cspro"; Flags: uninsdeletevalue dontcreatekey
+          Name: "{autoprograms}\CSPro"; Filename: "{app}\cspro.exe"
+          Name: "{autodesktop}\CSPro"; Filename: "{app}\cspro.exe"; Tasks: desktopicon
+
+          [Tasks]
+          Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional icons:"; Flags: unchecked
+
           [Run]
-          Filename: "{app}\cspro.exe"; Flags: nowait postinstall skipifsilent
-          [UninstallRun]
-          Filename: "taskkill"; Parameters: "/f /im cspro.exe"; Flags: runhidden; RunOnceId: "StopShelf"
-          '@ | Set-Content setup.iss
-          $iscc = Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup*\ISCC.exe", "$env:ProgramFiles\Inno Setup*\ISCC.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
-          & $iscc.FullName setup.iss
+          Filename: "{app}\cspro.exe"; Description: "Launch CSPro"; Flags: nowait postinstall skipifsilent
+          '@
+          $version = "${{ github.ref_name }}".TrimStart('v')
+          if (-not $version -or $version -eq "${{ github.ref_name }}") { $version = "1.0.0" }
+          $iss = $iss.Replace('__RID__', '${{ matrix.rid }}').Replace('__VERSION__', $version)
+          Set-Content -Encoding UTF8 setup.iss $iss
 
-      - name: Linux package
+          $iscc = (Get-Command ISCC.exe -ErrorAction SilentlyContinue).Source
+          if (-not $iscc) {
+            $candidates = @(
+              "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+              "$env:ProgramFiles\Inno Setup 6\ISCC.exe"
+            )
+            $iscc = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          }
+          if (-not $iscc) {
+            throw "Inno Setup compiler (ISCC.exe) was not found."
+          }
+
+          & $iscc setup.iss
+          if ($LASTEXITCODE -ne 0) {
+            throw "Inno Setup failed with exit code $LASTEXITCODE"
+          }
+
+      # Build a Debian package for each Linux architecture.
+      - name: Create Linux package
         if: runner.os == 'Linux'
+        shell: bash
+        env:
+          DEB_ARCH: ${{ matrix.deb_arch }}
         run: |
+          set -euo pipefail
+
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [[ "$VERSION" == "$GITHUB_REF_NAME" || -z "$VERSION" ]]; then
+            VERSION="1.0.0"
+          fi
+
           mkdir -p pkg/DEBIAN pkg/opt/cspro pkg/usr/share/applications dist
-          cp out/cspro icon.png pkg/opt/cspro/
-          printf 'Package: cspro\nReplaces: shelf\nConflicts: shelf\nVersion: 1.0\nArchitecture: amd64\nMaintainer: cspro\nDepends: libssl3 | libssl3t64, xdg-utils\nDescription: Quiet file organizer\n' > pkg/DEBIAN/control
-          printf '[Desktop Entry]\nType=Application\nName=cspro\nExec=/opt/cspro/cspro\nIcon=/opt/cspro/icon.png\nTerminal=false\nCategories=Utility;\n' > pkg/usr/share/applications/cspro.desktop
-          dpkg-deb --build --root-owner-group pkg dist/cspro-linux-x64.deb
+          cp -a out/. pkg/opt/cspro/
 
-      - name: macOS disk image
-        if: runner.os == 'macOS'
-        run: |
-          mkdir -p cspro.app/Contents/MacOS dmg dist
-          cp out/cspro cspro.app/Contents/MacOS/
-          mkdir -p cspro.app/Contents/Resources
-          cp icon.icns cspro.app/Contents/Resources/
-          printf '#!/bin/sh\nnohup "$(dirname "$0")/cspro" >/dev/null 2>&1 &\n' > cspro.app/Contents/MacOS/launch
-          chmod +x cspro.app/Contents/MacOS/launch
-          printf '%s' '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>CFBundleName</key><string>cspro</string><key>CFBundleIconFile</key><string>icon</string><key>CFBundleIdentifier</key><string>com.shelf.app</string><key>CFBundleExecutable</key><string>launch</string><key>CFBundlePackageType</key><string>APPL</string><key>LSUIElement</key><true/></dict></plist>' > cspro.app/Contents/Info.plist
-          codesign --force --deep -s - cspro.app
-          cp -R cspro.app dmg/
-          ln -s /Applications dmg/Applications
-          hdiutil create -volname cspro -srcfolder dmg -ov -format UDZO dist/cspro-${{ matrix.rid }}.dmg
+          cat > pkg/DEBIAN/control <<EOF
+          Package: cspro
+          Version: ${VERSION}
+          Section: utils
+          Priority: optional
+          Architecture: ${DEB_ARCH}
+          Maintainer: vexones6-eng
+          Depends: libssl3 | libssl3t64, xdg-utils
+          Description: CSPro desktop application
+          EOF
 
-      - uses: actions/upload-artifact@v7
+          cat > pkg/usr/share/applications/cspro.desktop <<'EOF'
+          [Desktop Entry]
+          Type=Application
+          Name=CSPro
+          Exec=/opt/cspro/cspro
+          Terminal=false
+          Categories=Utility;
+          EOF
+
+          dpkg-deb --build --root-owner-group pkg "dist/cspro-${{ matrix.rid }}.deb"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.rid }}
           path: dist/*
+          if-no-files-found: error
+          retention-days: 7
 
   release:
+    name: Publish release assets
     needs: build
-    if: startsWith(github.ref, 'refs/tags/')
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v8
+      - name: Download all build artifacts
+        uses: actions/download-artifact@v8
         with:
           path: dist
           merge-multiple: true
-      - env:
+
+      - name: Create or update GitHub Release
+        env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+        shell: bash
         run: |
-          gh release create "$GITHUB_REF_NAME" --generate-notes || true
+          set -euo pipefail
+
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" \
+              --title "CSPro ${GITHUB_REF_NAME#v}" \
+              --generate-notes
+          fi
+
           gh release upload "$GITHUB_REF_NAME" dist/* --clobber
