@@ -17,19 +17,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Windows
+          # Native runners are used for Native AOT builds.
           - os: windows-latest
             rid: win-x64
-          - os: windows-latest
+          - os: windows-11-arm
             rid: win-arm64
-          - os: windows-latest
-            rid: win-x86
-
-          # Linux (cross-published on the Ubuntu runner)
           - os: ubuntu-22.04
             rid: linux-x64
             deb_arch: amd64
-          - os: ubuntu-22.04
+          - os: ubuntu-24.04-arm
             rid: linux-arm64
             deb_arch: arm64
 
@@ -42,10 +38,15 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
+      - name: Show runner architecture
+        shell: bash
+        run: |
+          uname -a
+          dotnet --info
+
       - name: Publish application
         run: dotnet publish cspro.csproj -c Release -r ${{ matrix.rid }} --self-contained true -o out
 
-      # Build a Windows installer for each Windows architecture.
       - name: Install Inno Setup
         if: runner.os == 'Windows'
         shell: pwsh
@@ -85,11 +86,18 @@ jobs:
 
           [Run]
           Filename: "{app}\cspro.exe"; Description: "Launch CSPro"; Flags: nowait postinstall skipifsilent
-          '@
-          $version = "${{ github.ref_name }}".TrimStart('v')
-          if (-not $version -or $version -eq "${{ github.ref_name }}") { $version = "1.0.0" }
+          '@ | Set-Content -Path setup.iss -Encoding UTF8
+
+          $tag = "${{ github.ref_name }}"
+          $version = $tag -replace '^v', ''
+          if (-not $version) { $version = "1.0.0" }
+
+          $iss = Get-Content -Path setup.iss -Raw
+          if ([string]::IsNullOrWhiteSpace($iss)) {
+            throw "setup.iss was not created or is empty."
+          }
           $iss = $iss.Replace('__RID__', '${{ matrix.rid }}').Replace('__VERSION__', $version)
-          Set-Content -Encoding UTF8 setup.iss $iss
+          Set-Content -Path setup.iss -Value $iss -Encoding UTF8
 
           $iscc = (Get-Command ISCC.exe -ErrorAction SilentlyContinue).Source
           if (-not $iscc) {
@@ -108,7 +116,6 @@ jobs:
             throw "Inno Setup failed with exit code $LASTEXITCODE"
           }
 
-      # Build a Debian package for each Linux architecture.
       - name: Create Linux package
         if: runner.os == 'Linux'
         shell: bash
