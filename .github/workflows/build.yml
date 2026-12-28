@@ -26,12 +26,13 @@ jobs:
       - name: Linux build tools
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
-      - run: dotnet publish cspro.csproj -c Release -r ${{ matrix.rid }} -o out
+      - run: dotnet publish cspro.csproj -c Release -r ${{ matrix.rid }} -o out --self-contained true
 
       - name: Windows installer
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
+          if (-not (Test-Path "out\cspro.exe")) { throw "cspro.exe was not generated!" }
           choco install innosetup -y --no-progress
           @'
           [Setup]
@@ -62,6 +63,7 @@ jobs:
           Filename: "taskkill"; Parameters: "/f /im cspro.exe"; Flags: runhidden; RunOnceId: "StopShelf"
           '@ | Set-Content setup.iss
           $iscc = Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup*\ISCC.exe", "$env:ProgramFiles\Inno Setup*\ISCC.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $iscc) { throw "Inno Setup compiler not found!" }
           & $iscc.FullName setup.iss
 
       - name: Linux package
