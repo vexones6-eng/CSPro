@@ -20,6 +20,7 @@ public class Config
     public bool WholeDrives { get; set; } = true;
     public int DelayMinutes { get; set; } = 1;
     public string Corner { get; set; } = "top-right";
+    public string Theme { get; set; } = "aurora";
     public string Library { get; set; } = "";
     public string Extra { get; set; } = "";
     public string Excluded { get; set; } = "";

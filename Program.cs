@@ -86,7 +86,16 @@ void Handle(HttpListenerContext context)
 
     if (path == "/" && request.QueryString["t"] == token)
     {
-        Reply(context, "text/html", Ui.Page);
+        Reply(context, "text/html", Ui.Html);
+        return;
+    }
+    if (path == "/room.js") // the 3D workshop: static code, no user data
+    {
+        using var script = typeof(Ui).Assembly.GetManifestResourceStream("room.js")!;
+        context.Response.ContentType = "text/javascript; charset=utf-8";
+        context.Response.ContentLength64 = script.Length;
+        script.CopyTo(context.Response.OutputStream);
+        context.Response.Close();
         return;
     }
     if (path == "/cover" && request.QueryString["t"] == token)
@@ -114,6 +123,15 @@ void Handle(HttpListenerContext context)
     if (path == "/api/browse")
     {
         Reply(context, "text/plain", PickFolder());
+        return;
+    }
+
+    if (path == "/api/testtoast")
+    {
+        var corner = JsonSerializer.Deserialize(request.InputStream, Json.Default.ListString) is [var chosen]
+            && chosen is "top-left" or "top-right" or "bottom-left" or "bottom-right" ? chosen : "top-right";
+        if (OperatingSystem.IsWindows()) File.WriteAllText(Path.Combine(Organizer.DataDir, "toast.test"), corner);
+        Reply(context, "text/plain", OperatingSystem.IsWindows() ? "windows" : "other");
         return;
     }
 
@@ -205,10 +223,19 @@ void Handle(HttpListenerContext context)
             case "/api/undo":
                 organizer.Undo();
                 break;
+            case "/api/theme":
+                var picked = JsonSerializer.Deserialize(request.InputStream, Json.Default.ListString)!;
+                if (picked is [var name] && name is "aurora" or "paper" or "blueprint" or "arcade" or "graphite" or "system")
+                {
+                    config.Theme = name;
+                    organizer.Save();
+                }
+                break;
             case "/api/settings":
                 var next = JsonSerializer.Deserialize(request.InputStream, Json.Default.Config)!;
                 next.Enabled = config.Enabled;
                 next.Version = config.Version;
+                next.Theme = config.Theme;
                 next.DelayMinutes = Math.Clamp(next.DelayMinutes, 1, 1440);
                 var old = organizer.Root;
                 if (next.Library.Trim() is { Length: > 0 } chosen && !Path.IsPathFullyQualified(chosen)) next.Library = config.Library;

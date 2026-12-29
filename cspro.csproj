@@ -13,4 +13,7 @@
     <InvariantGlobalization>true</InvariantGlobalization>
     <OptimizationPreference>Size</OptimizationPreference>
   </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="web/room.js" LogicalName="room.js" />
+  </ItemGroup>
 </Project>

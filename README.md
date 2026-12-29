@@ -10,7 +10,9 @@ A small, quiet file organizer for Windows, Linux and macOS.
 - 🗂️ Built-in file browser with sorting
 - 🔎 Instant search across the whole library (Ctrl+K)
 - 📊 Insights: space per category, largest and newest files
-- 🌓 Dark and light themes
+- 🧰 3D workshop home: a bookshelf of your folders, an arcade for games, tools for settings. Click anything to open it, drag to look around, or switch to List view
+- 🎨 Five themes (Aurora, Paper, Blueprint, Arcade, Graphite) or match the system; the Windows pop-ups and tray menu follow
+- 🔔 Notifications with a countdown that waits while you hover; click one to show the file
 - 🧾 Undo, plus CSV export of recent activity
 
 - 🖱️ Custom tray menu, dialogs and pickers
@@ -39,3 +41,12 @@ Download the installer for your system from the Releases page.
 
 ## Build
     dotnet publish cspro.csproj -c Release
+
+## Fonts
+Bricolage Grotesque and Instrument Sans are embedded under the SIL Open Font License 1.1, see `licenses/`.
+
+## The 3D room
+The scene is `web/room.src.js` (three.js, MIT license). `web/room.js` is its bundled build and is embedded in the app, so building cspro needs no Node. After editing the source:
+
+    npm i three@0.188.0 esbuild
+    npx esbuild web/room.src.js --bundle --minify --format=iife --legal-comments=eof --outfile=web/room.js
