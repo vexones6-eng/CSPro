@@ -5,14 +5,15 @@ A small, quiet file organizer for Windows, Linux and macOS.
 ![cspro home screen](docs/home.png)
 
 ## Highlights
+- 🏠 A house you walk around in: library, game room, office and workshop. Every object opens a part of the app
+- 🚶 Walk with W A S D (Shift runs), drag to look, or click the floor or an object to stroll there. M opens the floor plan
+- ⚙️ Graphics settings: Auto, Low, Medium, High and Ultra, plus sharpness, shadows, frame limit and field of view
 - 🎮 Game room: Steam and Epic games with Steam cover art
 - 💻 Whole-computer file manager: new, copy, cut, paste, rename, delete to Recycle Bin
 - 🗂️ Built-in file browser with sorting
 - 🔎 Instant search across the whole library (Ctrl+K)
 - 📊 Insights: space per category, largest and newest files
-- 🧰 3D workshop home: a bookshelf of your folders, an arcade for games, tools for settings. Click anything to open it, drag to look around, or switch to List view
-- 🎨 Five themes (Aurora, Paper, Blueprint, Arcade, Graphite) or match the system; the Windows pop-ups and tray menu follow
-- 🔔 Notifications with a countdown that waits while you hover; click one to show the file
+- 🎨 Five themes that restyle the house, the app, notifications and the tray menu
 - 🧾 Undo, plus CSV export of recent activity
 
 - 🖱️ Custom tray menu, dialogs and pickers
@@ -39,14 +40,16 @@ Download the installer for your system from the Releases page.
 - Logs every move and can undo the last run
 - Runs silently at startup
 
+## 3D house
+The house is drawn with three.js, bundled into `web/room.js` and embedded in the program. To rebuild it after editing `web/room.src.js`:
+
+    npm install three@0.188.0 esbuild
+    npx esbuild web/room.src.js --bundle --minify --format=iife --legal-comments=eof --outfile=web/room.js
+
+On a computer without WebGL the app falls back to plain pages with a side menu.
+
+## Licenses
+Fonts Bricolage Grotesque and Instrument Sans (OFL) and three.js (MIT), see `licenses/`.
+
 ## Build
     dotnet publish cspro.csproj -c Release
-
-## Fonts
-Bricolage Grotesque and Instrument Sans are embedded under the SIL Open Font License 1.1, see `licenses/`.
-
-## The 3D room
-The scene is `web/room.src.js` (three.js, MIT license). `web/room.js` is its bundled build and is embedded in the app, so building cspro needs no Node. After editing the source:
-
-    npm i three@0.188.0 esbuild
-    npx esbuild web/room.src.js --bundle --minify --format=iife --legal-comments=eof --outfile=web/room.js

@@ -367,29 +367,68 @@ dialog .actions{justify-content:flex-end;margin-top:22px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}.toast u{display:none}}
 
-/* ---------- the 3D workshop ---------- */
-#world{position:fixed;left:236px;top:0;right:0;bottom:0;z-index:0;display:none;overflow:hidden}
-#world canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
-#labels{position:absolute;inset:0;pointer-events:none}
-.tag{position:absolute;left:0;top:0;pointer-events:auto;gap:9px;padding:6px 13px 6px 6px;border-radius:99px;background:color-mix(in srgb,var(--solid) 90%,transparent);border:var(--bw) solid var(--line);box-shadow:0 10px 22px -10px #000b!important;text-align:left;line-height:1.2;white-space:nowrap}
+/* ---------- settings tabs ---------- */
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button[aria-selected=true]{background:var(--accent);color:var(--bg);border-color:transparent}
+#settings[data-tab=graphics] [data-pane]:not([data-pane=graphics]),#settings[data-tab=look] [data-pane]:not([data-pane=look]),
+#settings[data-tab=notify] [data-pane]:not([data-pane=notify]),#settings[data-tab=files] [data-pane]:not([data-pane=files]){display:none}
+.choice{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.choice>span{flex:1;min-width:150px}.choice b{display:block}.choice small{color:var(--muted)}.choice em{font-style:normal;color:var(--accent);font-weight:600}
+.choice input[type=range]{width:min(260px,100%);padding:0;accent-color:var(--accent);background:none;border:0}
+.segment{display:flex;gap:4px;padding:4px;border-radius:var(--r-m);background:var(--surface);border:var(--bw) solid var(--line);flex-wrap:wrap}
+.segment button{padding:6px 14px;border-color:transparent;background:none;box-shadow:none!important}
+.segment button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+
+/* ---------- the house ---------- */
+#world{position:fixed;inset:0;z-index:0;display:none;overflow:hidden}
+#world canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:0}
+#labels{position:absolute;inset:0;pointer-events:none;transition:opacity .25s}
+#labels.gone{opacity:0;visibility:hidden}
+.tag{position:absolute;left:0;top:0;transform-origin:center;pointer-events:auto;gap:9px;padding:6px 13px 6px 6px;border-radius:99px;background:color-mix(in srgb,var(--solid) 90%,transparent);border:var(--bw) solid var(--line);box-shadow:0 10px 22px -10px #000b!important;text-align:left;line-height:1.2;white-space:nowrap;transition:opacity .22s,border-color .15s}
+.tag:active:not(:disabled){translate:0 1px}
+.tag.gone{opacity:0;pointer-events:none}
 .tag i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;font-style:normal}
 .tag b{display:block;font-size:13px}.tag small{display:block;font-size:11px;color:var(--muted);font-weight:500}
-.tag:hover:not(:disabled),.tag.on{border-color:var(--c);background:var(--solid)}
-.tag:active:not(:disabled){translate:0 1px}
-.bubble{position:absolute;left:0;top:0;padding:6px 12px;border-radius:var(--r-s);background:var(--solid);border:var(--bw) solid var(--line);font-weight:600;font-size:13px;white-space:nowrap;box-shadow:0 10px 22px -10px #000b}
-body.roomy #world{display:block}
-body.roomy .side{z-index:2;background:color-mix(in srgb,var(--bg) 92%,var(--text))}
-body.roomy main{position:relative;z-index:1;pointer-events:none}
-body.roomy section,body.roomy .pop,body.roomy dialog{pointer-events:auto}
-body.roomy #home{max-width:none;pointer-events:none}
-body.roomy #home>:not(header){display:none}
-body.roomy #home header{align-items:flex-start;text-shadow:0 1px 8px var(--bg)}
-body.roomy #home header>div:first-of-type{flex:1}
-body.roomy #home header button{pointer-events:auto;text-shadow:none;background-color:var(--solid)}
-body.roomy #home header button.primary{background:var(--cta)}
-body.roomy section.on:not(#home){margin:0 0 0 auto;width:min(100%,max(700px,100% - 340px));max-width:900px;min-height:calc(100vh - 78px);padding:24px;border-radius:var(--r-l);border:var(--bw) solid var(--line);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);box-shadow:0 30px 60px -30px #000c}
-@media(max-width:1140px){body.roomy section.on:not(#home){width:100%}}
-@media(max-width:760px){#world{left:0;top:112px}body.roomy .side{position:relative}.tag{padding:3px}.tag span{display:none}.tag i{width:28px;height:28px}}
+.tag:hover:not(:disabled),.tag.on{border-color:var(--c);background:var(--solid);z-index:2}
+.hud{position:absolute;inset:0;pointer-events:none}
+.hud>*{position:absolute}
+.hud button,.hud .state{pointer-events:auto;background:color-mix(in srgb,var(--solid) 88%,transparent)}
+#hudstate{left:18px;top:18px}
+.hudbuttons{right:18px;top:18px;display:flex;gap:10px}
+#crosshair{left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #0006;opacity:.75}
+#prompt{left:50%;bottom:74px;translate:-50% 8px;display:flex;align-items:center;gap:10px;padding:9px 16px 9px 10px;border-radius:99px;background:var(--solid);border:var(--bw) solid var(--line);font-weight:600;white-space:nowrap;opacity:0;transition:opacity .18s,translate .18s;box-shadow:0 14px 28px -14px #000}
+#prompt.on{opacity:1;translate:-50% 0}
+.hud kbd{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);border-bottom-width:3px;font:700 12px "Instrument",sans-serif}
+#hint{left:50%;bottom:18px;translate:-50% 0;display:flex;gap:18px;padding:9px 18px;border-radius:99px;background:color-mix(in srgb,var(--solid) 80%,transparent);font-size:13px;color:var(--muted);white-space:nowrap;transition:opacity 1.2s}
+#hint span{display:flex;gap:4px;align-items:center}
+#hint.faded{opacity:0}
+#meter{right:14px;bottom:12px;font:600 12px "Instrument",sans-serif;padding:3px 9px;border-radius:6px;background:#000a;color:#fff}
+
+body.world{display:block;overflow:hidden}
+body.world .side{display:none}
+body.world #world{display:block}
+body.world main{position:fixed;inset:0;z-index:1;padding:16px;pointer-events:none;display:flex;justify-content:flex-end}
+body.world section.on{pointer-events:auto;width:min(860px,100vw - 32px);max-width:none;margin:0;height:calc(100vh - 32px);overflow:auto;overscroll-behavior:contain;padding:22px;border-radius:var(--r-l);border:var(--bw) solid var(--line);background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(16px);box-shadow:0 30px 70px -20px #000c;animation:arrive .42s cubic-bezier(.2,.8,.2,1)}
+body.world section.on>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) backwards;flex-shrink:0}
+body.world section.on>:nth-child(2){animation-delay:.05s}body.world section.on>:nth-child(3){animation-delay:.1s}body.world section.on>:nth-child(n+4){animation-delay:.15s}
+body.world section.on>.savebar{position:sticky}
+body.world .pop,body.world dialog{pointer-events:auto}
+body.world #toasts{z-index:40}
+@keyframes arrive{from{opacity:0;transform:translateX(46px) scale(.98)}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+
+#map{width:min(760px,94vw,max(360px,calc((100vh - 210px) * 1.26)));max-height:96vh}
+#map .plan{position:relative;margin-top:14px}
+#map svg{display:block;width:100%;height:auto}
+#map .area{fill:var(--surface)}
+#map line{stroke:var(--muted);stroke-width:.2;stroke-linecap:round}
+#map text{fill:var(--muted);font:700 .5px "Bricolage",sans-serif;text-anchor:middle;opacity:.7}
+#map .you{fill:var(--accent-2)}
+#map .spots button{position:absolute;translate:-50% -50%;padding:5px 11px 5px 6px;gap:7px;border-radius:99px;font-size:12px;white-space:nowrap;background:var(--solid)}
+#map .spots i{width:14px;height:14px;border-radius:50%;background:var(--c)}
+#map .spots button:hover{border-color:var(--c);z-index:2}
+
+@media(max-width:760px){.tag{padding:3px}.tag span{display:none}#hint{display:none}.hudbuttons button{font-size:0;gap:0}#hudstate{font-size:0;gap:0}#map .spots span{display:none}#map .spots button{padding:5px}}
 </style>
 </head>
 <body>
@@ -410,11 +449,22 @@ body.roomy section.on:not(#home){margin:0 0 0 auto;width:min(100%,max(700px,100%
     <button id="themebtn" class="ghost" data-icon="palette" aria-haspopup="menu" title="Theme"><span>Theme</span></button>
   </div>
 </aside>
-<div id="world"><canvas aria-label="3D workshop. Use the labelled buttons to open each tool."></canvas><div id="labels"></div></div>
+<div id="world">
+  <canvas aria-label="Your house in 3D. Walk with W A S D, or use the labelled buttons and the map."></canvas>
+  <div id="labels"></div>
+  <div class="hud">
+    <div class="state" id="hudstate"><i></i><span>Connecting…</span></div>
+    <div class="hudbuttons"><button id="mapbtn" data-icon="room" title="Map (M)">Map</button><button id="gearbtn" data-icon="settings" title="Settings">Settings</button></div>
+    <div id="crosshair"></div>
+    <div id="prompt"><kbd>E</kbd><span></span></div>
+    <div id="hint"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk</span><span>Drag to look</span><span>Click the floor or a thing to go there</span><span><kbd>Shift</kbd> run</span></div>
+    <div id="meter" hidden></div>
+  </div>
+</div>
 <main>
   <section id="home">
-    <header><div><h2 id="hometitle">Your library</h2><p id="status">Scanning your folders…</p></div>
-      <button id="viewbtn" hidden></button><button id="power">Pause</button><button class="primary" data-call="sort" data-icon="sparkles">Sort now</button></header>
+    <header><div><h2>Your library</h2><p id="status">Scanning your folders…</p></div>
+      <button id="power">Pause</button><button class="primary" data-call="sort" data-icon="sparkles">Sort now</button></header>
     <div class="card cabinet">
       <div class="where">
         <div><p>Everything goes to</p><b id="library" class="display" dir="auto">…</b><span id="why"></span></div>
@@ -485,12 +535,19 @@ body.roomy section.on:not(#home){margin:0 0 0 auto;width:min(100%,max(700px,100%
   </section>
   <section id="settings">
     <header><div><h2>Settings</h2></div></header>
-    <div class="card">
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="graphics" data-icon="pc">Graphics</button>
+      <button role="tab" data-tab="look" data-icon="palette">Theme</button>
+      <button role="tab" data-tab="notify" data-icon="bell">Notifications</button>
+      <button role="tab" data-tab="files" data-icon="folder">Folders</button>
+    </div>
+    <div class="card" data-pane="graphics" id="graphics"></div>
+    <div class="card" data-pane="look">
       <h3>Theme</h3><p>Changes the app, the Windows notifications and the tray menu.</p>
       <div class="themes" id="themes"></div>
     </div>
     <form>
-      <div class="card">
+      <div class="card" data-pane="notify">
         <h3>Notifications</h3><p>Pick the corner of the screen where they appear. Pop-ups outside the app are Windows only.</p>
         <div class="notify">
           <div class="monitor">
@@ -502,7 +559,7 @@ body.roomy section.on:not(#home){margin:0 0 0 auto;width:min(100%,max(700px,100%
           <div><button type="button" id="testtoast" data-icon="bell">Show a test notification</button></div>
         </div>
       </div>
-      <div class="card">
+      <div class="card" data-pane="files">
         <h3>Folders</h3>
         <label class="text">Library folder (leave empty to use the drive with the most videos)<input name="library" dir="auto"></label>
         <div class="actions" style="margin-top:10px"><button type="button" id="browse" data-icon="folder">Choose folder…</button></div>
@@ -512,7 +569,7 @@ body.roomy section.on:not(#home){margin:0 0 0 auto;width:min(100%,max(700px,100%
         </div>
         <label class="text">Minutes to wait before moving new files<input name="delayMinutes" type="number" min="1" max="1440" style="max-width:180px"></label>
       </div>
-      <div class="card">
+      <div class="card" data-pane="files">
         <h3>Behavior</h3>
         <label class="switch"><span><b>Sort files from every drive</b><small>Windows only. System, program and project folders are skipped.</small></span><input name="wholeDrives" type="checkbox"></label>
         <label class="switch"><span><b>Delete empty folders</b><small>Checked every minute. Windows and program folders are left alone.</small></span><input name="cleanEmpty" type="checkbox"></label>
@@ -576,6 +633,8 @@ function offline() {
   $('status').textContent = GONE;
   $('statetext').textContent = 'Not running';
   $('state').classList.remove('live');
+  const hudState = $('hudstate');
+  if (hudState) { hudState.lastChild.textContent = 'Not running'; hudState.classList.remove('live'); }
 }
 
 function empty(box, iconName, title, hint) {
@@ -821,6 +880,8 @@ function render(state) {
     ? `Organizing is on. New files are moved after ${plural(config.delayMinutes, 'minute')}.`
     : 'Organizing is off. Check the preview, then turn it on.';
   $('statetext').textContent = config.enabled ? 'Organizing is on' : 'Organizing is off';
+  const hudState = $('hudstate');
+  if (hudState) { hudState.lastChild.textContent = $('statetext').textContent; hudState.classList.toggle('live', config.enabled); }
   $('state').classList.toggle('live', config.enabled);
   $('power').replaceChildren(icon(config.enabled ? 'pause' : 'bolt'), config.enabled ? 'Pause' : 'Turn on');
   $('power').onclick = async () => {
@@ -1104,9 +1165,11 @@ function ask({ title, value, ok = 'OK', glyph = 'info', danger = false }) {
 
 /* ---------- navigation and wiring ---------- */
 function show() {
-  const id = location.hash.slice(1).split('=')[0] || 'home';
+  const id = location.hash.slice(1).split('=')[0] || (room ? '' : 'home');
   closeMenu();
-  room?.focus(id);
+  document.body.classList.toggle('open', !!id);
+  room?.panel(id || null);
+  if (id === 'settings') graphicsPanel();
   if (id === 'tidy') loose();
   if (id === 'search' || id === 'insights') loadIndex();
   if (id === 'folder') browse();
@@ -1190,46 +1253,133 @@ addEventListener('keydown', e => {
   if (e.ctrlKey && e.key.toLowerCase() === 'v' && !$('paste').disabled) $('paste').click();
 });
 
-/* ---------- the 3D workshop ---------- */
-function view(name, save) {
-  const on = name === 'room' && !!room;
-  document.body.classList.toggle('roomy', on);
-  $('viewbtn').replaceChildren(icon(on ? 'list' : 'room'), on ? 'List view' : '3D room');
-  $('hometitle').textContent = on ? 'Your workshop' : 'Your library';
-  if (save) try { localStorage.view = name; } catch {}
-}
+/* ---------- the house ---------- */
 function enter(id) {
-  if (id === 'power') return $('power').click();
-  if (id === 'home-list') return view('list', true);
+  if (id === 'power') {
+    const on = $('state').classList.contains('live');
+    return popup(innerWidth / 2 - 105, innerHeight / 2 - 80, [
+      [icon(on ? 'pause' : 'bolt'), on ? 'Pause organizing' : 'Turn on organizing', () => $('power').click()],
+      [icon('sparkles'), 'Sort now', () => document.querySelector('[data-call=sort]').click()],
+      [icon('list'), 'See waiting files', () => enter('plan')],
+    ]);
+  }
   if (id === 'plan') {
-    view('list', true);
+    location.hash = 'home';
     const details = $('plan').closest('details');
     details.open = true;
-    return details.scrollIntoView({ block: 'center' });
+    return setTimeout(() => details.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
   }
   location.hash = id.startsWith('folder:') ? folderLink(id.slice(7)) : id;
 }
 try {
-  room = window.Room?.init({ canvas: document.querySelector('#world canvas'), labels: $('labels'), icons: ICONS, colors: COLORS, pick: enter }) || null;
+  room = window.Room?.init({
+    canvas: document.querySelector('#world canvas'), labels: $('labels'), icons: ICONS, colors: COLORS, pick: enter,
+    hud: { prompt: $('prompt'), meter: $('meter') }, onLevel: level => { graphicsPanel(); toast({ title: 'Graphics lowered to ' + level, text: 'To keep walking smooth', glyph: 'pc' }); },
+  }) || null;
 } catch (error) {
   console.warn('3D view is not available', error);
 }
+const close = () => { if (location.hash && location.hash !== '#') location.hash = ''; };
 if (room) {
+  document.body.classList.add('world');
   room.theme(document.documentElement.dataset.theme);
-  $('viewbtn').hidden = false;
-  $('viewbtn').onclick = () => view(document.body.classList.contains('roomy') ? 'list' : 'room', true);
+  // every page gets a way back into the house
+  for (const header of document.querySelectorAll('section>header')) {
+    const x = el('button', { type: 'button', className: 'ghost square back-home', title: 'Back to the house (Esc)', ariaLabel: 'Back to the house' }, icon('x'));
+    x.onclick = close;
+    header.append(x);
+  }
+  $('gearbtn').onclick = () => location.hash = 'settings';
+  $('mapbtn').onclick = openMap;
+  addEventListener('keydown', e => {
+    if (document.querySelector('dialog[open]')) return;
+    if (e.key === 'Escape') { if (!$('menu').hidden) closeMenu(); else close(); }
+    else if (e.code === 'KeyM' && !e.ctrlKey && !e.target.matches('input,textarea') && !document.body.classList.contains('open')) openMap();
+  });
+  setTimeout(() => $('hint').classList.add('faded'), 12000);
 } else $('world').remove();
-let wanted = 'room';
-try { wanted = localStorage.view || 'room'; } catch {}
-view(wanted);
-// "Home" in the sidebar always brings you back into the room you left.
-document.querySelector('.side a[href="#home"]').addEventListener('click', () => { let last = 'room'; try { last = localStorage.view || 'room'; } catch {} view(last); });
+
+// The floor plan: click a thing to walk to it.
+function openMap() {
+  if (document.querySelector('dialog[open]')) return;
+  const NS = 'http://www.w3.org/2000/svg';
+  const me = room.where();
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '-9.6 -7.6 19.2 15.2');
+  svg.innerHTML = Room.rooms.map(r => `<rect x="${r.x}" y="${r.z}" width="${r.w}" height="${r.d}" class="area"/><text x="${r.x + r.w * (r.name === 'Hall' ? .5 : .45)}" y="${r.z + r.d * (r.name === 'Hall' ? .9 : .78)}">${r.name}</text>`).join('')
+    + Room.walls.map(([a, b, c, d]) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`).join('')
+    + `<path class="you" d="M0 -.45 .3 .3 0 .15 -.3 .3Z" transform="translate(${me.x} ${me.z}) rotate(${-me.yaw * 180 / Math.PI})"/>`;
+  const box = el('dialog', { id: 'map' });
+  const spots = el('div', { className: 'spots' });
+  for (const tool of room.tools()) {
+    const x = Math.max(-7.9, Math.min(7.9, tool.x)), z = Math.max(-6.4, Math.min(6.4, tool.z));
+    const button = el('button', { type: 'button', title: tool.title, style: `--c:${tool.color};left:${(x + 9.6) / 19.2 * 100}%;top:${(z + 7.6) / 15.2 * 100}%` },
+      el('i'), el('span', { textContent: tool.title }));
+    button.onclick = () => { box.close(); room.goto(tool.id); };
+    spots.append(button);
+  }
+  const done = el('button', { type: 'button', textContent: 'Close' });
+  done.onclick = () => box.close();
+  box.append(el('h3', { textContent: 'Where do you want to go?' }), el('div', { className: 'plan' }, svg, spots), el('div', { className: 'actions' }, done));
+  box.onclose = () => box.remove();
+  document.body.append(box);
+  box.showModal();
+}
+
+/* ---------- settings tabs and graphics ---------- */
+function tab(name) {
+  $('settings').dataset.tab = name;
+  for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-selected', b.dataset.tab === name);
+}
+for (const b of document.querySelectorAll('.tabs button')) b.onclick = () => tab(b.dataset.tab);
+
+function graphicsPanel() {
+  if (!room) return;
+  const g = room.graphics();
+  const set = patch => { room.set(patch); graphicsPanel(); };
+  const choice = (title, hint, value, options, key) => el('div', { className: 'choice' }, el('span', {}, el('b', { textContent: title }), el('small', { textContent: hint })),
+    el('div', { className: 'segment', role: 'group', ariaLabel: title }, ...options.map(([v, label]) => {
+      const button = el('button', { type: 'button', textContent: label, ariaPressed: String(v === value) });
+      button.onclick = () => set({ [key]: v });
+      return button;
+    })));
+  const slider = (title, value, min, max, step, show, key, scale = 1) => {
+    const out = el('em', { textContent: show(value) });
+    const input = el('input', { type: 'range', min, max, step, value: value * scale, ariaLabel: title });
+    input.oninput = () => out.textContent = show(input.value / scale);
+    input.onchange = () => set({ [key]: input.value / scale });
+    return el('label', { className: 'choice' }, el('span', {}, el('b', { textContent: title }), out), input);
+  };
+  const toggle = (title, hint, key) => {
+    const input = el('input', { type: 'checkbox', checked: !!g[key] });
+    input.onchange = () => set({ [key]: input.checked });
+    return el('label', { className: 'switch' }, el('span', {}, el('b', { textContent: title }), el('small', { textContent: hint })), input);
+  };
+  $('graphics').replaceChildren(
+    el('h3', { textContent: 'Graphics' }),
+    choice('Quality', g.preset === 'auto' ? `Auto picked ${g.level} for this computer.` : g.preset === 'low' ? 'For old or weak computers.' : 'Choose Low if walking stutters.', g.preset,
+      [['auto', 'Auto'], ['low', 'Low'], ['medium', 'Medium'], ['high', 'High'], ['ultra', 'Ultra']], 'preset'),
+    slider('Sharpness', g.scale, 50, 200, 10, v => Math.round(v * 100) + '%', 'scale', 100),
+    choice('Shadows', 'The heaviest effect.', g.shadows, [[0, 'Off'], [1024, 'Soft'], [2048, 'Crisp'], [4096, 'Finest']], 'shadows'),
+    choice('Frame limit', 'Lower saves power.', g.fps, [[30, '30'], [60, '60'], [0, 'None']], 'fps'),
+    toggle('Extra details', 'Rounded furniture, small objects and moving screens.', 'details'),
+    el('h3', { textContent: 'Controls', className: 'day' }),
+    slider('Field of view', g.fov, 55, 95, 1, v => Math.round(v) + '°', 'fov'),
+    slider('Look speed', g.speed, 40, 200, 10, v => Math.round(v * 100) + '%', 'speed', 100),
+    toggle('Head bob', 'A small step motion while walking. Turn off if it bothers you.', 'bob'),
+    toggle('Game-style mouse', 'Click the floor to capture the mouse. Esc releases it.', 'lock'),
+    toggle('Show frame rate', 'In the bottom corner of the house.', 'meter'),
+  );
+}
+graphicsPanel();
+tab(room ? 'graphics' : 'look');
+if (!room) document.querySelector('.tabs [data-tab=graphics]').hidden = true;
 
 show();
 call('state');
 let seenState = '';
 setInterval(async () => {
-  if (!['', '#home', '#activity'].includes(location.hash) || document.hidden) return;
+  if (!['', '#', '#home', '#activity'].includes(location.hash) || document.hidden) return;
   try {
     const text = await (await post('state')).text();
     if (text !== seenState) { seenState = text; render(JSON.parse(text)); }
